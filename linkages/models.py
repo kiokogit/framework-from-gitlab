@@ -5,15 +5,17 @@ from shared_utils import models as shared_models
 
 
 class LinkageApplicationModel(shared_models.BaseModel):
-	# even for multiple parcels, should create multiple instances
-	parcel = models.ForeignKey(shared_models.ParcelInstanceModel, related_name='linkage_applications', on_delete=models.DO_NOTHING, blank=True, null=True)
-	
 	reference_number = models.CharField(max_length=255, blank=True, null=True)
 	process_id = models.CharField(max_length=255, blank=True, null=True)
 	process_name = models.CharField(max_length=255, blank=True, null=True)
 	department = models.CharField(max_length=255, blank=True, null=True)
 
 	linkage_status = models.CharField(max_length=255, blank=True, null=True)
+
+
+class LinkageParcelsModel(shared_models.BaseModel):
+	parcel = models.ForeignKey(shared_models.ParcelInstanceModel, related_name='linkage_applications', on_delete=models.DO_NOTHING, blank=True, null=True)
+	linkage = models.ForeignKey(LinkageApplicationModel, related_name='linkage_parcels', on_delete=models.DO_NOTHING, blank=True, null=True)
 
 
 class LinkageProcessActorsModel(shared_models.BaseModel):

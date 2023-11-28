@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     # 'cid.apps.CidAppConfig',
     # 'simple_history',
     # 'django_filters',
+    'parcel_history'
 
 ]
 
