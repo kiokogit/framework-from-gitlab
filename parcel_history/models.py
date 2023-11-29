@@ -1,3 +1,4 @@
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from shared_utils import models as shared_models
 # Create your models here.
@@ -20,7 +21,7 @@ class HistoryPageModel(shared_models.BaseModel):
 	'''approval of application or valuation or application creation etc with actor ID'''
 	event_name = models.CharField(max_length=255, blank=True, null=True)
 	actor = models.CharField(max_length=255, blank=True, null=True)
-	actor_role = models.CharField(max_length=255, blank=True, null=True)
+	actor_roles = ArrayField(base_field=models.CharField(max_length=255, blank=False, null=False), blank=True, null=True)
 	'''
 	Parcel changes level: low if parcel status, validity, or use of parcel or ownership, remains the same. Only valuation or search events here
 	, medium if parcel details as nature of title, ownership, changes, - Most Land Reg processes

@@ -1,4 +1,6 @@
+import requests
 from django.shortcuts import render
+from django.utils.deprecation import MiddlewareMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -21,7 +23,9 @@ class ParcelHistoryPageView(APIView):
 		if serializer.is_valid():
 			serializer.save()
 		else:
+			print(serializer.errors)
 			return Response(status=400)
+		return Response(status=201)
 
 	def get(self, request):
 		"""get parcel history using parcel number"""
@@ -32,7 +36,7 @@ class ParcelHistoryPageView(APIView):
 			parcel__parcel_number=request.query_params.get('parcel_number')
 		).first()
 		if not parcel_history:
-			return Response(status=404)
+			return Response(status=204)
 
 		return Response(ParcelHistorySerializer(
 			instance=parcel_history,
@@ -40,3 +44,5 @@ class ParcelHistoryPageView(APIView):
 		).data, status=200)
 
 
+	def process_response(self, request, response):
+		pass
