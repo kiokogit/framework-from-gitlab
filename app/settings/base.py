@@ -17,7 +17,8 @@ INSTALLED_APPS = [
     # 'simple_history',
     # 'django_filters',
     'parcel_history',
-    'shared_utils'
+    'shared_utils',
+    'job_scheduler'
 
 ]
 
@@ -28,6 +29,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'shared_utils.middleware.RequestMiddleware'
+    # 'parcel_history.views.SendRequestsMiddleware'
 ]
 
 ROOT_URLCONF = 'app.urls'
