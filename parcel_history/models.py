@@ -42,4 +42,31 @@ class HistoryPageDocuments(shared_models.BaseModel):
 	document_name = models.CharField(max_length=255, blank=True, null=True)
 
 
+class HistoryFlaggedActivity(shared_models.BaseModel):
+	parcel_history_instance = models.ForeignKey(ParcelHistoryModel, related_name='flagged_activity', on_delete=models.DO_NOTHING, blank=True, null=True)
+	event_raising_flagging = models.ForeignKey(HistoryPageModel, related_name='flag_raised_by', on_delete=models.DO_NOTHING, blank=True, null=True)
+
+	'''flagging reasons - eg, deleted parcel/property has active processes (list), created or ingested parcel has
+	 invalid data and is active (data inconsistency), etc'''
+	flagging_reasons = models.TextField(blank=True, null=True)
+	''' any other info, eg, resolving methods, or how resolution occurred'''
+	additional_information = models.TextField(blank=True, null=True)
+	'''if true, then every other activity is flagged, unless it is '''
+	active = models.BooleanField(default=True)
+	is_resolved = models.BooleanField(default=False)
+	'''if true, this issue is set as inactive but unresolved'''
+	overridden = models.BooleanField(default=False)
+	'''overriding occurs where either the issue reoccurs for the same parcel or property in the next parcel or 
+	property event, or if the resolving is by deleting the parcel if creating the parcel. By default, it is either a 
+	DELETE event or a repeat of the flagged activity with bad data'''
+	overridden_by = models.ForeignKey(HistoryPageModel, related_name='flag_overridden_by', on_delete=models.DO_NOTHING, blank=True, null=True)
+
+	'''if resolved; this is the event restoring or resolving the flagged issue.
+	 By default, it is either CREATE or UPDATE events'''
+	event_resolving_flagging = models.ForeignKey(HistoryPageModel, related_name='flag_resolved_by', on_delete=models.DO_NOTHING, blank=True, null=True)
+
+
+class HistoryLoggerModel(shared_models.ClassicLoggerModel):
+	event_logged = models.ForeignKey(HistoryPageModel, related_name='event_log', on_delete=models.DO_NOTHING, blank=True, null=True)
+
 
