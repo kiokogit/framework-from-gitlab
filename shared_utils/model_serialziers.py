@@ -1,12 +1,12 @@
 from rest_framework import serializers
 
-from shared_utils.models import ClassicLoggerModel
+from parcel_history.models import HistoryLoggerModel
 
 
 class LogsListSerializer(serializers.ModelSerializer):
 
 	class Meta:
-		model = ClassicLoggerModel
+		model = HistoryLoggerModel
 		fields = [
 		]
 

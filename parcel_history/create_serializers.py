@@ -10,7 +10,7 @@ class CreateParcelHistoryPageSerializer(serializers.Serializer):
 	department = serializers.CharField(allow_blank=True, allow_null=True)
 	parcel_status_before_action = serializers.DictField(allow_empty=True, allow_null=True)
 	parcel_status_after_action = serializers.DictField(allow_empty=True, allow_null=True)
-	parcel_expected_changes_level = serializers.DictField(allow_empty=True, allow_null=True)
+	parcel_expected_changes_level = serializers.CharField(allow_blank=True, allow_null=True)
 	parcel_number = serializers.CharField(allow_blank=True, allow_null=True)
 	process_reference_number = serializers.CharField(allow_blank=True, allow_null=True, required=False)
 	event_name = serializers.CharField(allow_blank=True, allow_null=True)
