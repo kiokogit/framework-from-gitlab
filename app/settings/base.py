@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     # 'django_filters',
     'parcel_history',
     'shared_utils',
+    'validate_transaction',
     'job_scheduler'
 
 ]
