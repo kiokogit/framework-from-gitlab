@@ -71,7 +71,7 @@ class ParcelConditionsSurvey(shared_models.BaseModel):
 	should_have_status = models.CharField(default="ACTIVE", max_length=200, choices=PARCEL_STATUS)
 	should_have_boundary_type = models.CharField(default="FIXED", choices=BOUNDARY_TYPES, max_length=100)
 	should_have_children = models.CharField(default="NO", choices=BOOLEAN_TEXTS, max_length=100)
-	should_have_active_children = models.CharField(choices=BOOLEAN_TEXTS, default="INVALID", null=True)
+	should_have_active_children = models.CharField(choices=BOOLEAN_TEXTS, default="INVALID", null=True, max_length=100)
 
 
 class ParcelConditionsRegistration(shared_models.BaseModel):
@@ -88,11 +88,11 @@ class ParcelConditionsRegistration(shared_models.BaseModel):
 
 	# encumbrances
 	can_have_encumbrances = models.CharField(choices=BOOLEAN_TEXTS, max_length=200, default="NO")
-	allowed_encumbrances = ArrayField(base_field=models.CharField(choices=ENCUMBRANCES), null=True, blank=True)  # if yes
+	allowed_encumbrances = ArrayField(base_field=models.CharField(choices=ENCUMBRANCES, max_length=100), null=True, blank=True)  # if yes
 
 	# inhibitions, orders and courts
 	can_have_inhibitions = models.CharField(choices=BOOLEAN_TEXTS, max_length=200, default="NO")
-	allowed_inhibitions = ArrayField(base_field=models.CharField(choices=INHIBITIONS), null=True, blank=True)  # if yes
+	allowed_inhibitions = ArrayField(base_field=models.CharField(choices=INHIBITIONS, max_length=100), null=True, blank=True)  # if yes
 
 
 
