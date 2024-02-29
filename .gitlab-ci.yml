@@ -1,5 +1,5 @@
 include:
-  - project: 'devops/deployment'
-    file: 'ci-cd/linkagesservice/linkagesservice.yml'
+  - project: 'brio/devops-docs'
+    file: 'ci-cd/linkages-service/linkages_service_staging.yml'
 
 
