@@ -180,18 +180,3 @@ LOGGING = {
     # }
 }
 
-CID_GENERATE = True
-
-REDIS_HOST = os.environ.get('REDIS_HOST')
-REDIS_PORT = os.environ.get('REDIS_PORT')
-DIGITIZATION_FILE_URL = os.environ.get('DIGITIZATION_FILE_URL')
-DIGITIZATION_FILE_EXTENSION = os.environ.get('DIGITIZATION_FILE_EXTENSION')
-TICKETING_DEPARTMENT = os.environ.get('TICKETING_DEPARTMENT')
-EXCHANGE_RATE_API_KEY = os.environ.get('EXCHANGE_RATE_API_KEY')
-
-CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://diamant:diamant@192.168.214.211:5672//')
-# 'amqp://diamant:diamant@192.168.214.211:5672//'
-CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'rpc://')  # 'rpc://'
-CELERY_TIMEZONE = 'Africa/Nairobi'
-CELERY_TASK_TRACK_STARTED = True
-CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
