@@ -45,17 +45,29 @@ DATABASES = {
 
         },
     },
-    'datamart': {
+    'land_registration_db': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': os.getenv('DATAMART_DATABASE'),
-        'USER': os.environ.get('DATAMART_USERNAME'),
-        'PASSWORD': os.environ.get('DATAMART_PASSWORD'),
+        'NAME': os.getenv('LAND_REG_DATABASE'),
+        'USER': os.environ.get('LAND_REG_USERNAME'),
+        'PASSWORD': os.environ.get('LAND_REG_PASSWORD'),
         'CONN_MAX_AGE': 1000,
         'OPTIONS': {
-            'options': '-c search_path={}'.format(os.environ.get('DATAMART_SCHEMA'))
+            'options': '-c search_path={}'.format(os.environ.get('LAND_REG_SCHEMA'))
         },
-        'HOST': str(os.environ.get('DATAMART_IP')),
-        'PORT': int(os.environ.get('DATAMART_PORT')),
+        'HOST': str(os.environ.get('LAND_REG_HOST')),
+        'PORT': int(os.environ.get('LAND_REG_PORT')),
+    },
+    'survey_service_db': {
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': os.getenv('SURVEY_DATABASE'),
+        'USER': os.environ.get('SURVEY_USERNAME'),
+        'PASSWORD': os.environ.get('SURVEY_PASSWORD'),
+        'CONN_MAX_AGE': 1000,
+        'OPTIONS': {
+            'options': '-c search_path={}'.format(os.environ.get('SURVEY_SCHEMA'))
+        },
+        'HOST': str(os.environ.get('SURVEY_HOST')),
+        'PORT': int(os.environ.get('SURVEY_PORT')),
     },
 }
 
