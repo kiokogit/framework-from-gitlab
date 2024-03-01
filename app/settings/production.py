@@ -72,9 +72,6 @@ DATABASES = {
 }
 
 SERVICE_URLS = {
-    'LAND_ADMIN_URL': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get('LAND_ADMIN_SERVICE') +
-                      os.environ.get('APIVERSION'),
-
     'ACL_BASE_URL': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get('ACL_SERVICE') + os.environ.get
     ('APIVERSION'),
 
@@ -84,28 +81,27 @@ SERVICE_URLS = {
     'SHARED_SERVER_URL': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get('SHARED_SERVICE') + os.environ.get
     ('APIVERSION'),
 
-    'PAYMENT_SERVICE_URL': (os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get('PAYMENT_SERVICE') +
-                            os.environ.get('APIVERSION')),
-
     'PARCEL_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get('PARCEL_SERVICE') + os.environ.get
     ('APIV2'),
 
-    'VALUATION_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
-        'VALUATION_SERVICE') + os.environ.get('APIVERSION'),
-    'SERIAL_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
-        'SERIAL_SERVICE') + os.environ.get('APIVERSION'),
-    'DISPATCH': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
-        'DISPATCH') + os.environ.get('APIVERSION'),
+    'PAYMENT_SERVICE_URL': (os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get('PAYMENT_SERVICE') +
+                            os.environ.get('APIVERSION')),
+
+    'LAND_ADMIN_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
+        'LAND_ADMIN_SERVICE') + os.environ.get('APIVERSION'),
+
     'REGISTRATION_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
         'REGISTRATION_SERVICE') + os.environ.get('APIVERSION'),
-    'TICKETING_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
-        'TICKETING_SERVICE') + os.environ.get('APIVERSION'),
-    'PHYSICAL_PLANNING_URL': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get
-    ('PHYSICAL_PLANNING_SERVICE') + os.environ.get('APIVERSION'),
+    'PHYSICAL_PLANNING_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
+        'PHYSICAL_PLANNING_SERVICE') + os.environ.get('APIVERSION'),
+    'GEOSERVER_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
+        'GEOSERVER_SERVICE'),
     'STAMP_DUTY_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
         'STAMP_DUTY_SERVICE') + os.environ.get('APIVERSION'),
-
+    'SERIAL_SERVICE': os.environ.get('TRANSFERPROTOCOL') + '://' + os.environ.get(
+        'SERIAL_SERVICE') + os.environ.get('APIVERSION'),
 }
+
 
 CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True
