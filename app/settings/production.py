@@ -137,13 +137,7 @@ LOGGING = {
         },
         'require_debug_true': {
             '()': 'django.utils.log.RequireDebugTrue',
-        },
-        'register_changes_filter': {
-            '()': RegisterChangesFilter,
-        },
-        'correlation': {
-            '()': 'cid.log.CidContextFilter'
-        },
+        }
     },
     # 'handlers': {
     #     'console': {
