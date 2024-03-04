@@ -4,7 +4,7 @@ dev = False
 live = False
 
 try:
-    from .locale import *
+    from .local import *
 except ImportError:
     try:
         from .dev import *
