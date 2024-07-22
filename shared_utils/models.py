@@ -12,8 +12,8 @@ class BaseModel(models.Model):
 
 class ParcelInstanceModel(BaseModel):
 	parcel_number = models.CharField(max_length=255, unique=True, blank=False, null=False, primary_key=True)
+	county = models.CharField(max_length=255, null=True, blank=True)
+	registry = models.CharField(max_length=255, null=True, blank=True)
 
+	data = models.JSONField(default=dict)
 
-class ClassicLoggerModel(BaseModel):
-	parcel_number = models.CharField(max_length=255, blank=True, null=True)
-	log_message = models.TextField(blank=True, null=True)
