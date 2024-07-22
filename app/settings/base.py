@@ -13,13 +13,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    # 'cid.apps.CidAppConfig',
-    # 'simple_history',
-    # 'django_filters',
     'parcel_history',
     'shared_utils',
     'validate_transaction',
-    'job_scheduler'
+    'job_scheduler',
+    'linkages'
 
 ]
 

@@ -18,6 +18,6 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('parcel-monitoring/', include('parcel_history.urls', namespace='parcel_history')),
-    path('logs/', include('shared_utils.urls'))
+    path('logs/', include('shared_utils.urls')),
+    path('linkages/', include('linkages.urls'))
 ]

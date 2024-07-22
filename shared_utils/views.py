@@ -1,29 +1,25 @@
 
-from django.urls import resolve
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.apps import apps
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from parcel_history.models import HistoryLoggerModel
 from shared_utils.model_serialziers import LogsListSerializer
 
 
-@receiver(post_save, sender=apps.get_model('parcel_history', 'ParcelHistoryModel'))
+@receiver(post_save, sender=apps.get_model('linkages', 'LinkageApplicationModel'))
 def handle_application_changes(sender, instance, created, **kwargs):
 
+    # update actor details
     if created:
-        log_message = f'Parcel History File Opened'
+        action_name = "Created"
     else:
-        previous_instance = sender.objects.get(pk=instance.pk)
+        action_name = "Updated" if instance.application_status not in ["ONGOING"] else instance.application_status
 
-        log_message = f'Parcel updated. Previous State: {previous_instance.__dict__}, Current State: {instance.__dict__}, '
+        
 
-    HistoryLoggerModel.objects.create(parcel_number=instance.parcel.parcel_number, log_message=log_message)
-
-
-@receiver(post_save, sender=apps.get_model('parcel_history', 'HistoryPageModel'))
+# @receiver(post_save, sender=apps.get_model('parcel_history', 'HistoryPageModel'))
 def handle_application_changes(sender, instance, created, **kwargs):
 
     if created:
@@ -33,17 +29,10 @@ def handle_application_changes(sender, instance, created, **kwargs):
 
         log_message = f'Parcel updated, Previous State: {previous_instance.__dict__}, Current State: {instance.__dict__},'
 
-    HistoryLoggerModel.objects.create(
-        event_logged=instance,
-        parcel_number=instance.history_instance.parcel.parcel_number.upper(),
-        log_message=log_message
-    )
-
 
 class FetchLogs(APIView):
 
     def get(self, request):
-        query_set = HistoryLoggerModel.objects.all()
         parcel_number = request.query_params.get('parcel_number', None)
         department = request.query_params.get('department', None)
         from_date = request.query_params.get('from', None)
