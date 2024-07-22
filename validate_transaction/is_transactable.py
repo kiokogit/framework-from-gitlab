@@ -1,5 +1,7 @@
 from django.conf import settings
 
+from shared_utils.endpoints_util import get_parcel_invoices_status, registration_property_details, survey_details
+
 
 CONFIGURATIONS = {
     "process_name": "TRANSFER",
@@ -230,10 +232,11 @@ class ValidateTransactableParcel(UsefulFunctionsClass):
     def validate_land_admin_status(self):
         if self.nature_of_title in ['LEASEHOLD'] and not self.property_instance['county_parcel']:
                 # validate land admin status
-            land_admin_response = get_land_admin_status(
-                parcels=[self.parcel_number],
-                headers=self.context['headers']
-            )
+            land_admin_response = None
+            # get_land_admin_status(
+            #     parcels=[self.parcel_number],
+            #     headers=self.context['headers']
+            # )
             if land_admin_response:
                 # validate land admin status
                 if not (land_admin_response[0]['exists'] and land_admin_response[0]['valid']):
@@ -257,13 +260,6 @@ class ValidateTransactableParcel(UsefulFunctionsClass):
 
     def check_inhibiting_ongoing_processes(self):
         if settings.SECRET_KEY != "secret":
-            current_processes = RegistrationServicesLinkages.objects.filter(
-                Q(parcel_number=self.parcel_number) | 
-                Q(linkage_parcel_numbers__parcel_number=self.parcel_number),
-                application_status='ONGOING'
-            ).exclude(process_name__in=self.configs['allowed_ongoing_processes'])
-            if current_processes.exists():
-                processes = list(current_processes.all().values_list('process_name', flat=True))
-                return self.false_res(f"There are ongoing process for this parcel: {self._r(list(set(processes[0:2])))}. Please await their completion.")
+            """None"""
         return True, "Fine"
 
