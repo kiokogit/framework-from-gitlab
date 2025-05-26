@@ -5,9 +5,11 @@ __pycache__/
 
 # C extensions
 *.so
+*.local
 
 # Distribution / packaging
 .Python
+app/settings/unittest.py
 app/settings/local.py
 build/
 develop-eggs/
@@ -104,18 +106,19 @@ celerybeat.pid
 
 # SageMath parsed files
 *.sage.py
-pyvenv.cfg
 
 # Environments
 .env
-bin/
+pyvenv.cfg
 .venv
 env/
+bin/
 venv/
 ENV/
 env.bak/
 venv.bak/
-bin/
+docker-compose-local.yml
+app/settings/unittest.py
 
 # Spyder project settings
 .spyderproject

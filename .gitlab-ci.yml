@@ -1,5 +1,89 @@
-include:
-  - project: 'brio/devops-docs'
-    file: 'ci-cd/linkages-service/linkages_service_staging.yml'
+# This file is a template and might need editing before it works on your project.
+# Official language image. Look for the different tagged releases at:
+# https://hub.docker.com/r/library/python/tags/
+image: python:3.9
+
+# Change pip's cache directory to be inside the project directory since we can
+# only cache local items.
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  POSTGRES_DB: my_test_db  # Define the test database name
+  POSTGRES_USER: postgres  # Username for PostgreSQL
+  POSTGRES_PASSWORD: postgres  # Password for PostgreSQL
+  DATABASE_URL: "postgres://postgres:postgres@postgres:5432/my_test_db"  # Connection string for PostgreSQL
+
+
+stages:
+  - test
+  - pages
+  - build and deploy
+
+# Specify PostgreSQL service
+services:
+  - postgres:16  # Specify the PostgreSQL version you want to use
+
+# Pip's cache doesn't store the python packages
+# https://pip.pypa.io/en/stable/reference/pip_install/#caching
+#
+# If you want to also cache the installed packages, you have to install
+# them in a virtualenv and cache it as well.
+cache:
+  paths:
+    - .cache/pip
+    - venv/
+
+before_script:
+  - python -V  # Print out python version for debugging
+  - pip install virtualenv
+  - virtualenv venv
+  - source venv/bin/activate
+
+test:
+  stage: test
+  script:
+    - pip install -e .[all,test]
+    - pip install tox
+    - tox | tee test.log
+  artifacts:
+    when: always
+    paths:
+      - test.log
+  tags:
+    - backend
+
+build and publish pkg:
+  stage: build and deploy
+  script:
+   # increase the version
+    - pip install -U setuptools wheel setuptools_scm
+    - echo Current tag is $CI_COMMIT_TAG
+    - echo Using version $(python setup.py --version)
+    - python setup.py sdist bdist_wheel
+    - pip install twine
+    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
+  artifacts:
+    expire_in: 2 days
+    paths:
+      - dist/*.whl
+  rules:
+    - if: $CI_COMMIT_TAG  # Run only for tags
+  tags:
+    - backend
+
+pages:
+  stage: pages
+  script:
+    - pip install -e .[docs]
+    - mkdir -p public
+    - cd docs
+    - make html
+    - mv _build/html/ ../public/
+  artifacts:
+    paths:
+      - public
+  tags:
+    - backend
+  only:
+    - main
 
 
