@@ -107,5 +107,19 @@ class Notification:
         return MakeExternalCall(method='POST', data=self.data, headers=self.headers, url=url).make_api_call()
 
 
+def get_users_by_role(role_name, headers, county_unit="NAIROBI"):
+    url = ACL_BASE_URL + 'accounts/users-with-role'
+    data = {'role_name': role_name, 'county_unit': county_unit}
+    return MakeExternalCall(method='PST', data=data, headers=headers, url=url).make_api_call()
+
+
+teams_url = ACL_BASE_URL + 'staff-teams/'
+
+
+def get_users_by_team(team_name, role, county_unit, headers):
+    url = teams_url + 'users-reg'
+    payload = {"team_name": team_name, "role_name": role, "county_unit": county_unit}
+    return MakeExternalCall(method='PST', data=payload, headers=headers, url=url).make_api_call()
+
 
 
