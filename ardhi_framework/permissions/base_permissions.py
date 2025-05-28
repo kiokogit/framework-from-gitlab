@@ -14,10 +14,8 @@ class AuthenticatedUserPermission(permissions.BasePermission):
             'Authorization': request.headers.get('Authorization'),
             'JWTAUTH': request.headers.get('JWTAUTH')
         }
-        try:
-            return check_authenticated(headers)
-        except:
-            return False
+        success, res = check_authenticated(headers)
+        return success and res
 
 
 class StaffPermission(AuthenticatedUserPermission):
