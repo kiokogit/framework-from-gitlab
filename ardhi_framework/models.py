@@ -62,7 +62,7 @@ class ArdhiModel(ArdhiBaseModel):
     Every model must have date updated, date created, and last modified
     """
     # readonly field for serializers
-    fz = FreezeStateField()
+    # fz = FreezeStateField()
 
     class Meta:
         abstract = True
