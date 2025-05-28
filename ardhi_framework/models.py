@@ -16,7 +16,6 @@ class ArdhiModelManager(models.Manager):
             if actor:
                 kwargs['created_by'] = actor
         created_instance = super().create(**kwargs)
-        # update_frozen_state_instance(created_instance)
         return created_instance
 
 
@@ -62,15 +61,10 @@ class ArdhiModel(ArdhiBaseModel):
     Every model must have date updated, date created, and last modified
     """
     # readonly field for serializers
-    fz = FreezeStateField()
+    # fz = FreezeStateField()
 
     class Meta:
         abstract = True
-
-
-def update_frozen_state_instance(instance):
-    instance.fz = recursive_model_to_dict(instance)
-    instance.save()
 
 
 class DepartmentParcelRegistryModel(ArdhiModel):
