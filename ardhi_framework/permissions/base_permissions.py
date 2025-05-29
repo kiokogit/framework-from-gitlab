@@ -21,30 +21,71 @@ class AuthenticatedUserPermission(permissions.BasePermission):
 class StaffPermission(AuthenticatedUserPermission):
     """
     Represents a staff member's permission system.
-
-    The StaffPermission class manages the permissions associated with staff
-    members. It provides a framework for defining and managing the access
-    rights and restrictions that are applicable to staff users in a given
-    context. This class is typically used in systems where role-based
-    access control is enforced.
+    (Your docstring)
     """
     user_type = 'STAFF'
-    role_names = []
+    # `role_names` class attribute is no longer dynamically modified by the decorator.
+    # It can be used as a fallback or for StaffPermission instances not configured by officer_action_view.
+    # For clarity, let's call it default_class_roles or remove if not needed as a static default.
+    # For now, we'll rely on the roles from the decorator or allow if none are specified by it.
+
+    message = 'You do not have the required permissions for this action.'  # Default message
 
     def has_permission(self, request, view):
-        if super().has_permission(request, view):
-            user_details = decode_jwt(request.headers.get('JWTAUTH').split(' ')[1])
-            roles_list = [x['groupname'] for x in user_details['roles']]
-            if self.user_type == 'COUNTY_STAFF':
-                if not user_details.get('ardhipay_roles'):  # not staff
-                    return False
-                roles_list.extend([x['groupname'] for x in user_details['ardhipay_roles']])
+        if not super().has_permission(request, view):
+            # Message from AuthenticatedUserPermission will be used or overridden here
+            return False
 
-            elif not user_details.get('organization'):  # not staff
+        try:
+            jwt_token = request.headers.get('JWTAUTH').split(' ')[1]
+            user_details = decode_jwt(jwt_token)  # decode_jwt should be defined
+        except (AttributeError, IndexError, TypeError):
+            # Handle cases where JWTAUTH header is missing, not in 'Bearer <token>' format, or decode_jwt fails
+            self.message = "Invalid or missing authentication token details."
+            return False
+
+        roles_list = [x['groupname'] for x in user_details.get('roles', [])]
+
+        if self.user_type == 'COUNTY_STAFF':
+            if not user_details.get('ardhipay_roles'):
+                self.message = "User is not a county staff member or lacks ardhipay roles."
                 return False
+            roles_list.extend([x['groupname'] for x in user_details.get('ardhipay_roles', [])])
+        elif not user_details.get('organization'):  # For 'STAFF' user_type (default)
+            self.message = "User is not a staff member or lacks organization details."
+            return False
 
-            return check_common_member_sets(self.role_names, roles_list) if bool(self.role_names) else True
-        return False
+        # --- Logic to get action-specific roles ---
+        roles_to_check = None  # Default to no specific roles from decorator
+
+        action_func = None
+        if hasattr(view, 'action') and view.action:  # view.action is the name of the method
+            action_func = getattr(view, view.action, None)
+
+        if action_func and hasattr(action_func, 'required_action_roles'):
+            # The decorator officer_action_view was used and set this attribute
+            roles_to_check = getattr(action_func, 'required_action_roles')
+        # If required_action_roles was not set (e.g., StaffPermission used directly,
+        # or an older decorator), roles_to_check remains None.
+
+        # --- End of logic to get action-specific roles ---
+
+        if roles_to_check is None:
+            # No specific roles were set by the officer_action_view for this action (e.g., actor_roles=None or decorator not used).
+            # This means any authenticated staff (as per above checks) is allowed.
+            # This matches the original `else True` part of your permission logic.
+            return True
+
+        if not roles_to_check:  # An empty list [] was passed as actor_roles
+            self.message = "This action is configured to require roles, but an empty list of roles was provided, so access is denied."
+            return False  # No user can satisfy an empty list of required roles.
+
+        # If roles_to_check is a non-empty list, perform the check.
+        if not check_common_member_sets(roles_to_check, roles_list):  # check_common_member_sets should be defined
+            self.message = f"User does not have any of the required roles: {', '.join(roles_to_check)}."
+            return False
+
+        return True
 
 
 class PublicUserPermission(AuthenticatedUserPermission):
