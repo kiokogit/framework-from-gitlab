@@ -88,11 +88,11 @@ class ArdhiBaseView(ArdhiGeneralView):
                 if context['method'] == 'PATCH':
                     self.serializer_class = self.delete_serializer or None
                 serializer = self.get_serializer_class()(
-                    data=self.request.data,
+                    data=self.request.data or self.request.query_params,
                     context=context
                 )
                 # prevent assertion error for the next code
-                if not bool(self.request.data):
+                if not bool(self.request.data) and not self.request.query_params:
                     transaction.savepoint_rollback(sp)
                     return self.return_failed('Data is required')
 
