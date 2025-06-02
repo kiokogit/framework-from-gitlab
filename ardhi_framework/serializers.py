@@ -116,16 +116,7 @@ class BaseApplicationCreateSerializer(serializers.Serializer):
     def get_user_has_valid_roles(self):
         if not bool(self.allowed_roles):
             return
-        if self.context['active_role'] not in self.allowed_roles:
-            raise serializers.ValidationError('Unauthorized access.')
-        if hasattr(self.application_instance, 'staff_assignment'):
-            if not self.application_instance.staff_assignment.filter(
-                actor_details__id=self.context['user'],
-                role=self.context['active_role'],
-                is_active=True,
-                is_reassigned=False
-            ).exists():
-                raise serializers.ValidationError('Unauthorized Officer Access.')
+        """Removed on 2nd june, 2025. Handled by decorator validator of roles and permissions"""
         return
 
 

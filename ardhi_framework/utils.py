@@ -55,13 +55,11 @@ def get_error_message_from_dict(error):
     count = 0
     processing = True
     while processing:
-        # print('list_of_string_objects:-> ', list_of_string_objects)
         for index, i in enumerate(list_of_string_objects):
             if type(i) == str:
                 finished_processed_errors.append(list_of_string_objects.pop(index))
                 continue
             if type(i) == dict:
-                # print("object being processed:->", i)
                 list_of_string_objects.append(recursive_dict_error(i))
                 list_of_string_objects.pop(index)
             elif type(i) == list:
@@ -74,8 +72,6 @@ def get_error_message_from_dict(error):
         count += 1
         if count > 20:
             processing = False
-    # print('finished_processed_errors:-> ', finished_processed_errors)
-    # print('finished_processed_errors:-> ', finished_processed_errors)
     final_error = ''.join(finished_processed_errors)
     return final_error
 
@@ -87,9 +83,7 @@ def recursive_dict_error(error):
         string_list_objects = []
         value_ = None
         for i in stored_keys:
-            # print('type:-> ', type(copy_of_error[i]))
             if type(copy_of_error[i]) == list:
-                # print('type:-> ', tuple(copy_of_error[i]))
                 copy_of_error[i] = list(filter(None, copy_of_error[i]))
                 for indiv in copy_of_error[i]:
                     if type(indiv) == ErrorDetail:
@@ -261,18 +255,14 @@ class MakeExternalCall:
 		if res.status_code < 400:
 			return True, res.json()
 		elif res.status_code == 400:
-			print(res.json())
 			return False, res.json()['details']
 		else:
-			logging.error(res.status_code)
-			logging.error(res.text)
 			return self._return_default_error_response()
 
 	def _run_request_exception(self, func):
 		try:
 			res = func()
 		except requests.exceptions.RequestException as e:
-			logging.error(e)
 			return self._return_default_error_response()
 		return self._return_response_tuple(res)
 
@@ -283,13 +273,10 @@ class MakeExternalCall:
 	def _return_request_error():
 		return False, request_error
 
-	# def _process_request_raise_exception(self):
-
 	def _get_request(self):
 		try:
 			res = requests.get(url=self.url, params=self.params, headers=self.headers)
 		except requests.exceptions.RequestException as e:
-			logging.error(e)
 			return self._return_request_error()
 		return self._return_response_tuple(res)
 
@@ -297,8 +284,6 @@ class MakeExternalCall:
 		try:
 			res = requests.post(url=self.url, json=self.data, headers=self.headers)
 		except requests.exceptions.RequestException as e:
-			logging.error(f'Url: {self.url}')
-			logging.error(e.__traceback__)
 			return self._return_request_error()
 		return self._return_response_tuple(res)
 
