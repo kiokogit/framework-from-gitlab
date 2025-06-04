@@ -17,6 +17,16 @@ class ArdhiModelManager(models.Manager):
                 kwargs['created_by'] = actor
         created_instance = super().create(**kwargs)
         return created_instance
+    
+    def get_queryset(self):
+        # Filter out deleted records
+        return super().get_queryset().filter(is_deleted=False)
+    
+
+class AllObjectsManager(models.Manager):
+    """Manager that returns all records, including deleted ones."""
+    def get_queryset(self):
+        return super().get_queryset()
 
 
 class ArdhiBaseModel(models.Model):
@@ -32,6 +42,7 @@ class ArdhiBaseModel(models.Model):
         abstract = True
 
     objects = ArdhiModelManager()
+    objects_all = AllObjectsManager()
 
     def delete(self, using=None, keep_parents=False):
         # no deletion allowed
