@@ -104,3 +104,14 @@ class ParcelRelatedDocumentsModel(ArdhiModel):
     parcel_number = models.ForeignKey(DepartmentParcelRegistryModel, on_delete=models.SET_NULL, null=True, blank=True,)
     document_id = models.CharField(max_length=255, null=True, blank=True)
     doc_data = FreezeStateField(null=True, blank=True)  # stores doc data especially for on the fly documents
+
+
+class DataChangesAndSuspectedActivity(ArdhiModel):
+    data = models.JSONField(default=dict)
+    description = models.TextField(null=True, blank=True)
+    activity_type = models.CharField(max_length=1000, null=True, blank=True)
+    source = models.CharField(max_length=1000, null=True, blank=True, help_text='System or user') # this is where either the system has raised an error, or a request has been initiated consciously by user - such as data change
+    objects = AllObjectsManager
+
+
+
