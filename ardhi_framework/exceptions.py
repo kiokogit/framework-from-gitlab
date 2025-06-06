@@ -1,14 +1,43 @@
 """
 Define all exceptions here, for the project, that are common and can be defined
 """
-from rest_framework.exceptions import APIException
 from ardhi_framework.response import ArdhiResponse
 from ardhi_framework.definitions.exceptions import *
+from rest_framework.views import exception_handler
+
+
+def get_log_model():
+	"""Lazy load the DataChangesAndSuspectedActivity model"""
+	global _log_model
+	if _log_model is None:
+		try:
+			# Replace 'ardhi_framework' with your actual app name if different
+			_log_model = apps.get_model('ardhi_framework', 'DataChangesAndSuspectedActivity')
+		except LookupError:
+			# Model not found, you might want to handle this differently
+			logger.error("DataChangesAndSuspectedActivity model not found")
+			return None
+	return _log_model
+
+
+# Custom exception handler for DRF
+def custom_exception_handler(exc, context):
+    """
+    Custom exception handler that handles ArdhiException properly
+    """
+    # Call REST framework's default exception handler first
+    response = exception_handler(exc, context)
+    
+    # Handle ArdhiException specifically
+    if isinstance(exc, ArdhiException):
+        return exc.to_response()
+    
+    return response
 
 
 class ArdhiException(Exception):
     """Base exception for microservices errors"""
-    default_status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    default_status_code = 400
     default_message = "An error occurred while processing your request. Try again later."
     
     def __init__(self, message=None, status_code=None):
@@ -16,8 +45,26 @@ class ArdhiException(Exception):
         self.status_code = status_code or self.default_status_code
         super().__init__(self.message)
     
+    def log_activity(self, data, description, activity_type='FAILED_EVENTS', source='USER'):
+        """Helper method to log activity with error handling"""
+        try:
+            log_model = get_log_model()
+            if log_model:
+                log_model.objects.create(
+                    data=data,
+                    description=description,
+                    activity_type=activity_type,
+                    source=source
+                )
+        except Exception as e:
+            logger.error(f"Failed to log activity: {e}")
+    
     def to_response(self):
         """Convert exception to Django JsonResponse"""
+        self.log_activity(
+            data={"details": f"Error {self.status_code}. {self.message} That's all we know.", "timestamp": datetime.now().isoformat()},
+            description=f'Error while executing a request',
+        )
         return ArdhiResponse(
             {'details':f"Error {self.status_code}. {self.message} That's all we know."},
             status=400  # 400 allows for easy catch by the frontend team
