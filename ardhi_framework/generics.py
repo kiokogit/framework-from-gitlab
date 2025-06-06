@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.views import APIView
 
 from ardhi_framework.response import ArdhiResponse
+from ardhi_framework.exceptions import ArdhiException
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 from django.views.generic import View
 from ardhi_framework.models import ArdhiBaseModel
@@ -88,11 +89,11 @@ class ArdhiBaseView(ArdhiGeneralView):
                 if context['method'] == 'PATCH':
                     self.serializer_class = self.delete_serializer or None
                 serializer = self.get_serializer_class()(
-                    data=self.request.data,
+                    data=self.request.data or self.request.query_params,
                     context=context
                 )
                 # prevent assertion error for the next code
-                if not bool(self.request.data):
+                if not bool(self.request.data) and not self.request.query_params:
                     transaction.savepoint_rollback(sp)
                     return self.return_failed('Data is required')
 
@@ -110,11 +111,14 @@ class ArdhiBaseView(ArdhiGeneralView):
                         return self.return_success(created_response)
                     elif isinstance(created_response, str):
                         return self.return_success({"details": created_response})
+            except ArdhiException:
+                raise
             except Exception as e:
                 transaction.savepoint_rollback(sp)
                 logging.error(e)
                 return self.return_failed('Unknown error occurred. Try again later')
             return self.return_success({"details": success_msg})
+        return None
 
 
 class ArdhiGenericViewSet(ArdhiBaseView, GenericViewSet):

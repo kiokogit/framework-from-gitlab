@@ -1,87 +1,98 @@
 """
 Define all exceptions here, for the project, that are common and can be defined
 """
-from rest_framework.exceptions import APIException
-from ardhi_framework.response import ArdhiResponse as Response
+from ardhi_framework.response import ArdhiResponse
 from ardhi_framework.definitions.exceptions import *
+from rest_framework.views import exception_handler
 
 
-class ResponseException(APIException):
-
-    def __init__(self, status=BASE_SYSTEM_ERROR_CODE):
-        self.status = status
-        self.msg = 'Invalid System data'
-        super().__init__()
-
-    def _msg(self):
-        return self.msg
-
-    @classmethod
-    def error_code_name(cls):
-        return cls.__name__.title()
-
-    def status_code(self):
-        return self.status
-
-    def __str__(self):
-        return self._msg
-
-    def user_msg(self):
-        return str(self._msg()) + f'- Error code: {self.status_code()}'
-
-    def response_repr(self):
-        return Response({'details': self.user_msg()}, 400)
-
-    def logger_repr(self):
-        return f'{self.error_code_name()}: {self.user_msg()}'
+def get_log_model():
+	"""Lazy load the DataChangesAndSuspectedActivity model"""
+	global _log_model
+	if _log_model is None:
+		try:
+			# Replace 'ardhi_framework' with your actual app name if different
+			_log_model = apps.get_model('ardhi_framework', 'DataChangesAndSuspectedActivity')
+		except LookupError:
+			# Model not found, you might want to handle this differently
+			logger.error("DataChangesAndSuspectedActivity model not found")
+			return None
+	return _log_model
 
 
-class FraudDetectionError(ResponseException):
-
-    def __init__(self, msg):
-        self.msg = msg or 'Action terminated prematurely'
-        super().__init__(FRAUD_ACTION_CODE)
-
-    def __call__(self, *args, **kwargs):
-        # log fraud
-        return super().__call__(*args, **kwargs)
-
-
-class DuplicateOwnerError(ResponseException):
-
-    def __init__(self, msg):
-        self.msg = msg or 'One of more users are improperly duplicated'
-        super().__init__(O_DUPLICATED_OWNERS_CODE)
+# Custom exception handler for DRF
+def custom_exception_handler(exc, context):
+    """
+    Custom exception handler that handles ArdhiException properly
+    """
+    # Call REST framework's default exception handler first
+    response = exception_handler(exc, context)
+    
+    # Handle ArdhiException specifically
+    if isinstance(exc, ArdhiException):
+        return exc.to_response()
+    
+    return response
 
 
-class InvalidOwnershipError(ResponseException):
+class ArdhiException(Exception):
+    """Base exception for microservices errors"""
+    default_status_code = 400
+    default_message = "An error occurred while processing your request. Try again later."
+    
+    def __init__(self, message=None, status_code=None):
+        self.message = message or self.default_message
+        self.status_code = status_code or self.default_status_code
+        super().__init__(self.message)
+    
+    def log_activity(self, data, description, activity_type='FAILED_EVENTS', source='USER'):
+        """Helper method to log activity with error handling"""
+        try:
+            log_model = get_log_model()
+            if log_model:
+                log_model.objects.create(
+                    data=data,
+                    description=description,
+                    activity_type=activity_type,
+                    source=source
+                )
+        except Exception as e:
+            logger.error(f"Failed to log activity: {e}")
+    
+    def to_response(self):
+        """Convert exception to Django JsonResponse"""
+        self.log_activity(
+            data={"details": f"Error {self.status_code}. {self.message} That's all we know.", "timestamp": datetime.now().isoformat()},
+            description=f'Error while executing a request',
+        )
+        return ArdhiResponse(
+            {'details':f"Error {self.status_code}. {self.message} That's all we know."},
+            status=400  # 400 allows for easy catch by the frontend team
+        )
 
-    def __init__(self, msg=None):
-        self.msg = msg or 'Ownership structure generated is invalid'
-        super().__init__(OWNERSHIP_ERROR_CODE)
+
+class FraudDetectedError(ArdhiException):
+    default_message = 'Action terminated prematurely'
+    default_status_code = FRAUD_ACTIVITY_ERROR_CODE
 
 
-class NonEnumeratedOwnerError(ResponseException):
-    def __init__(self, msg=None):
-        self.msg = msg or 'The system id of one of the users could not be determined.'
-        super().__init__(P_ENUMERATION_ERROR_CODE)
+class UnauthorizedActorError(ArdhiException):
+    default_message = 'We are sorry, but you are not authorized to perform that action at this time or in this application.'
+    default_status_code = UNAUTHORIZED_ACTOR_CODE
 
 
-class UnauthorizedActorError(ResponseException):
-    def __init__(self, msg=None):
-        self.msg = msg or 'Unauthorized for this action in this application'
-        super().__init__(UNAUTHORIZED_ACTOR_CODE)
-
-
-class MicroserviceCommunicationError(ResponseException):
+class MicroserviceCommunicationError(ArdhiException):
     """This is when a system error occurs in inter service call"""
-    def __init__(self, msg=None, service_failed=None):
-        self.msg = msg or f'Unable to get response from {service_failed}'
-        super().__init__(INTER_SERVICES_CONNECTION_ERROR_CODE)
+    default_message = f'The server encountered a temporary error and could not complete your request. Please come back later.'
+    default_status_code = INTER_SERVICES_CONNECTION_ERROR_CODE
 
 
-def get_exception_response(exception=None):
-    if exception is not None:
-        return Response({'details': exception.response_repr()}, 400)
-    else:
-        return Response({'details': 'Invalid request. Try again later'}, 400)
+class TimeoutError(ArdhiException):
+    """This is when there is a timeout in any request"""
+    default_message = "The server could not generate the expected response in time. Please come back later."
+    default_status_code = TIMEOUT_SLOW_QUERY_ERROR_CODE
+
+
+class DDOSProtectionError(ArdhiException):
+    default_message = "We have detected unusual activity in your account. Please come back later."
+    default_status_code = TOO_MANY_REQUESTS_ERROR_CODE

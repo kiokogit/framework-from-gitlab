@@ -3,7 +3,7 @@ from ardhi_framework.permissions.base_permissions import AuthenticatedUserPermis
 
 
 def custom_view_action(
-        methods=('get', 'post', 'put'),
+        methods=('post', ),
         detail=False,
         url_path=None,
         url_name=None,
@@ -25,7 +25,7 @@ def custom_view_action(
 
 
 def return_decorator(
-        methods=('get', 'post', 'put'),
+        methods=('post', ),
         detail=False,
         url_path=None,
         url_name=None,
@@ -43,7 +43,7 @@ def return_decorator(
 # Modified officer_action_view
 def officer_action_view(
         actor_roles=None,
-        methods=('get', 'post', 'put'),
+        methods=('post', ),
         detail=False,
         url_path=None,
         url_name=None,
@@ -77,7 +77,7 @@ def officer_action_view(
 
 
 def public_action_view(
-        methods=('get', 'post', 'put'),
+        methods=('post',),
         detail=False,
         url_path=None,
         url_name=None,
@@ -107,7 +107,7 @@ def public_action_view(
 
 def professional_action_view(
         actor_roles=None,
-        methods=('get', 'post', 'put'),
+        methods=('post',),
         detail=False,
         url_path=None,
         url_name=None,

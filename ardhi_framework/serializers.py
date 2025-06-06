@@ -77,11 +77,14 @@ class BaseApplicationCreateSerializer(serializers.Serializer):
         self.notification_instance: SendNotification = None
         self.model: ArdhiModel = self.context.get('model')
 
+        self.allowed_roles = []
+
     def validate(self, attrs):
         super().validate(attrs)
         self.get_application_request(attrs)
         self.check_request_status()
         self.check_all_other_conditions()
+        self.get_user_has_valid_roles()
         return attrs
 
     def get_application_request(self, attrs):
@@ -109,5 +112,12 @@ class BaseApplicationCreateSerializer(serializers.Serializer):
             if not condition['condition']:
                 raise serializers.ValidationError(condition['message'])
         return
+
+    def get_user_has_valid_roles(self):
+        if not bool(self.allowed_roles):
+            return
+        """Removed on 2nd june, 2025. Handled by decorator validator of roles and permissions"""
+        return
+
 
 
