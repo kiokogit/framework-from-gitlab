@@ -12,6 +12,7 @@ import logging
 
 from ardhi_framework.exceptions import ArdhiException, TimeoutError, FraudDetectedError, DDOSProtectionError
 from ardhi_framework.utils import decode_jwt
+from django.apps import apps
 
 _request_local = threading.local()
 
@@ -39,9 +40,19 @@ def get_current_request():
 	return getattr(_request_local, 'request', None)
 
 
-class DefaultLoggerMiddleware:
-	def __init__(self, logger):
-		self.logger = logger
+def log_activity(data, description, activity_type='SYSTEM_ALERT', source='SYSTEM'):
+	"""Helper method to log activity with error handling"""
+	try:
+		log_model = get_log_model()
+		if log_model:
+			log_model.objects.create(
+				data=data,
+				description=description,
+				activity_type=activity_type,
+				source=source
+			)
+	except Exception as e:
+		logger.error(f"Failed to log activity: {e}")
 
 
 class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
@@ -75,20 +86,6 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 		self.consecutive_queries = defaultdict(deque)
 		self.blocked_ips = {}
 		self.lock = threading.RLock()
-	
-	def log_activity(self, data, description, activity_type='SYSTEM_ALERT', source='SYSTEM'):
-		"""Helper method to log activity with error handling"""
-		try:
-			log_model = get_log_model()
-			if log_model:
-				log_model.objects.create(
-					data=data,
-					description=description,
-					activity_type=activity_type,
-					source=source
-				)
-		except Exception as e:
-			logger.error(f"Failed to log activity: {e}")
 	
 	def get_client_identifier(self, request):
 		"""Get unique identifier for the client (IP + User if header available)"""
@@ -144,7 +141,7 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 		"""Block an IP address"""
 		with self.lock:
 			self.blocked_ips[client_id] = datetime.now()
-			self.log_activity(
+			log_activity(
 				data={"blocked_client": client_id, "reason": reason, "timestamp": datetime.now().isoformat()},
 				description=f'Client {client_id} has been blocked for {reason}',
 				activity_type='SYSTEM_ALERT',
@@ -163,7 +160,7 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 			
 			# Check if limit exceeded
 			if len(self.request_counts[client_id]) >= self.rate_limit_requests:
-				self.log_activity(
+				log_activity(
 					data={
 						"client_id": client_id,
 						"request_count": len(self.request_counts[client_id]),
@@ -203,7 +200,7 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 			
 			# Check if limit exceeded
 			if consecutive_count >= self.consecutive_limit:
-				self.log_activity(
+				log_activity(
 					data={
 						"client_id": client_id,
 						"consecutive_count": consecutive_count,
@@ -229,7 +226,7 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 		# Check if IP is blocked
 		if self.is_ip_blocked(client_id):
 			logger.warning(f"Blocked request from {client_id}")
-			self.log_activity(
+			log_activity(
 				data={"client_id": client_id, "blocked_ips_count": len(self.blocked_ips)},
 				description=f"Blocked request from {client_id}",
 				activity_type='SYSTEM_ALERT',
@@ -281,7 +278,7 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 			duration = time.time() - request._start_time
 			if duration > self.timeout_seconds:
 				logger.warning(f"Request took {duration:.2f}s, exceeding timeout of {self.timeout_seconds}s")
-				self.log_activity(
+				log_activity(
 					data={
 						"duration": duration,
 						"timeout_limit": self.timeout_seconds,
