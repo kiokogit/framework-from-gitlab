@@ -62,7 +62,7 @@ def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'
 class ArdhiException(Exception):
 	"""Base exception for microservices errors"""
 	default_status_code = 400
-	default_message = "An error occurred while processing your request. Try again later."
+	default_message = "An error occurred while processing your request."
 	
 	def __init__(self, message=None, status_code=None):
 		self.message = message or self.default_message
@@ -72,7 +72,7 @@ class ArdhiException(Exception):
 	def to_response(self):
 		"""Convert exception to Django JsonResponse"""
 		log_activity(
-			data={"details": f"Error {self.status_code}. {self.message} That's all we know.", "timestamp": datetime.now().isoformat()},
+			data={"details": f"Error {self.status_code}. {self.message}", "timestamp": datetime.now().isoformat()},
 			description=f'Error while executing a request',
 		)
 		return ArdhiResponse(
@@ -87,22 +87,28 @@ class FraudDetectedError(ArdhiException):
 
 
 class UnauthorizedActorError(ArdhiException):
-	default_message = 'We are sorry, but you are not authorized to perform that action at this time or in this application.'
+	default_message = 'You are not authorized to perform that action at this time or in this application.'
 	default_status_code = UNAUTHORIZED_ACTOR_CODE
 
 
 class MicroserviceCommunicationError(ArdhiException):
 	"""This is when a system error occurs in inter service call"""
-	default_message = f'The server encountered a temporary error and could not complete your request. Please come back later.'
+	default_message = f'The server encountered a temporary error and could not complete your request.'
 	default_status_code = INTER_SERVICES_CONNECTION_ERROR_CODE
 
 
 class TimeoutError(ArdhiException):
 	"""This is when there is a timeout in any request"""
-	default_message = "The server could not generate the expected response in time. Please come back later."
+	default_message = "The server could not generate the expected response in time."
 	default_status_code = TIMEOUT_SLOW_QUERY_ERROR_CODE
 
 
 class DDOSProtectionError(ArdhiException):
-	default_message = "We have detected unusual activity in your account. Please come back later."
+	default_message = "We have detected unusual activity in your account."
 	default_status_code = TOO_MANY_REQUESTS_ERROR_CODE
+	
+
+class UserInputValidationError(ArdhiException):
+	default_message = "Invalid user request."
+	default_status_code = USER_INPUT_ERROR_CODE
+	

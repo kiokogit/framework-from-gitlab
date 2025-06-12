@@ -301,4 +301,7 @@ class ArdhiCustomExceptionMiddleware(MiddlewareMixin):
 		
 		if isinstance(exception, ArdhiException):
 			return exception.to_response()
+		elif isinstance(exception, Exception):
+			logging.error(exception)
+			return ArdhiException().to_response()
 		return None
