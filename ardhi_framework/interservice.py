@@ -3,7 +3,8 @@ from datetime import timedelta, datetime
 import requests
 from django.conf import settings
 
-from ardhi_framework.utils import refine_user, MakeExternalCall
+from ardhi_framework.formatters import refine_user
+from ardhi_framework.dispatch import MakeExternalCall
 
 CACHE_EXP = timedelta(minutes=10)
 CACHE = {'exp': datetime.now() + CACHE_EXP, 'user_ids': {}}

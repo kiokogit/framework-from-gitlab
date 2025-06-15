@@ -1,7 +1,5 @@
 import datetime
-
 from django.db import models
-
 from ardhi_framework.exceptions import FraudDetectedError
 from ardhi_framework.fields import UserDetailsField, FreezeStateField, ArdhiPrimaryKeyField, ParcelNumberField
 from ardhi_framework.interservice import get_user_profile

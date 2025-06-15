@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
 from ardhi_framework.models import EventChangeLogModel, ArdhiModel
-from ardhi_framework.utils import mask_private_data, SendNotification, refine_user
+from ardhi_framework.formatters import mask_private_data, refine_user
+from ardhi_framework.utils import SendNotification
 
 
 class UserDetailsField(serializers.DictField):

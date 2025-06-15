@@ -11,7 +11,8 @@ from ardhi_framework.exceptions import ArdhiException, UserInputValidationError
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 from django.views.generic import View
 from ardhi_framework.models import ArdhiBaseModel
-from ardhi_framework.utils import format_error, decode_jwt
+from ardhi_framework.utils import decode_jwt
+from ardhi_framework.formatters import format_error
 
 
 class ArdhiGeneralView(View):
