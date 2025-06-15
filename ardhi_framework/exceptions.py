@@ -34,14 +34,7 @@ def custom_exception_handler(exc, context):
 	"""
 	Custom exception handler that handles ArdhiException properly
 	"""
-	# Call REST framework's default exception handler first
-	response = exception_handler(exc, context)
-	
-	# Handle ArdhiException specifically
-	if isinstance(exc, ArdhiException):
-		return exc.to_response()
-	
-	return response
+	return ArdhiException(exc).to_response()
 
 
 def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'):
