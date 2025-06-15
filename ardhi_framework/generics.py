@@ -7,11 +7,12 @@ from rest_framework import status
 from rest_framework.views import APIView
 
 from ardhi_framework.response import ArdhiResponse
-from ardhi_framework.exceptions import ArdhiException
+from ardhi_framework.exceptions import ArdhiException, UserInputValidationError
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 from django.views.generic import View
 from ardhi_framework.models import ArdhiBaseModel
-from ardhi_framework.utils import format_error, decode_jwt
+from ardhi_framework.utils import decode_jwt
+from ardhi_framework.formatters import format_error
 
 
 class ArdhiGeneralView(View):
@@ -70,11 +71,11 @@ class ArdhiBaseView(ArdhiGeneralView):
 
     @staticmethod
     def return_invalid_serializer(serializer):
-        return ArdhiResponse({'details': format_error(serializer.errors)}, status=status.HTTP_400_BAD_REQUEST)
+        raise UserInputValidationError(format_error(serializer.errors))
 
     @staticmethod
     def return_failed(created_response):
-        return ArdhiResponse({'details': created_response}, status=status.HTTP_400_BAD_REQUEST)
+        raise ArdhiException(created_response)
 
     @staticmethod
     def return_success(data):
@@ -95,7 +96,7 @@ class ArdhiBaseView(ArdhiGeneralView):
                 # prevent assertion error for the next code
                 if not bool(self.request.data) and not self.request.query_params:
                     transaction.savepoint_rollback(sp)
-                    return self.return_failed('Data is required')
+                    raise UserInputValidationError()
 
                 if not serializer.is_valid():
                     transaction.savepoint_rollback(sp)
@@ -104,19 +105,19 @@ class ArdhiBaseView(ArdhiGeneralView):
                 created, created_response = serializer.save()
                 if not created:
                     transaction.savepoint_rollback(sp)
-                    return self.return_failed(created_response)
+                    logging.error(created_response)
+                    raise UserInputValidationError(created_response)
+                
                 if created_response is not None:
                     if isinstance(created_response, dict):
                         created_response['details'] = success_msg
                         return self.return_success(created_response)
                     elif isinstance(created_response, str):
                         return self.return_success({"details": created_response})
-            except ArdhiException:
-                raise
             except Exception as e:
                 transaction.savepoint_rollback(sp)
                 logging.error(e)
-                return self.return_failed('Unknown error occurred. Try again later')
+                raise ArdhiException()
             return self.return_success({"details": success_msg})
         return None
 

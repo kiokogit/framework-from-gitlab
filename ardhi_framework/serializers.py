@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
 from ardhi_framework.models import EventChangeLogModel, ArdhiModel
-from ardhi_framework.utils import mask_private_data, SendNotification
+from ardhi_framework.formatters import mask_private_data, refine_user
+from ardhi_framework.utils import SendNotification
 
 
 class UserDetailsField(serializers.DictField):
@@ -10,7 +11,8 @@ class UserDetailsField(serializers.DictField):
 
     """
 
-    def to_representation(self, value):
+    def to_representation(self, val):
+        value = refine_user(val)
         if isinstance(value, dict):
             # masking if not staff and not authorized or current user
 
@@ -25,7 +27,6 @@ class UserDetailsField(serializers.DictField):
 
     def to_internal_value(self, data):
         return data
-
 
 
 class RemarksSerializer(serializers.Serializer):
@@ -117,6 +118,10 @@ class BaseApplicationCreateSerializer(serializers.Serializer):
         if not bool(self.allowed_roles):
             return
         """Removed on 2nd june, 2025. Handled by decorator validator of roles and permissions"""
+        return
+    
+    def log_request_activity(self):
+        
         return
 
 
