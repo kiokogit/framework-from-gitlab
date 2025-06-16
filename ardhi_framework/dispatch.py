@@ -1,3 +1,4 @@
+import requests
 
 server_error = 'A server error occurred processing your request. Contact support.'
 request_error = 'Server did not understand your request. Contact support.'
