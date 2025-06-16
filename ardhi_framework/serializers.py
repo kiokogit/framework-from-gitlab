@@ -103,9 +103,9 @@ class BaseApplicationCreateSerializer(serializers.Serializer):
     def check_request_status(self):
         if self.application_instance.application_status not in self.request_status:
             raise serializers.ValidationError(
-                f'This request cannot be processed at this time. The application request is {self.application_instance.application_status.lower().replace("-", " ")}.')
+                f'The application request is {self.application_instance.application_status.lower().replace("-", " ")}.')
         if self.application_instance.node not in self.node_list:
-            raise serializers.ValidationError('this request cannot be processed at this stage. Try again later')
+            raise serializers.ValidationError('This request cannot be processed at this stage.')
         return
 
     def check_all_other_conditions(self):

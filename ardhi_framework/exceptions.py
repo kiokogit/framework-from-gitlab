@@ -34,7 +34,12 @@ def custom_exception_handler(exc, context):
 	"""
 	Custom exception handler that handles ArdhiException properly
 	"""
-	return ArdhiException(exc).to_response()
+	if isinstance(exc, ArdhiException):
+		return exc.to_response()
+	response = exception_handler(exc, context)
+	if response is not None:
+		return response
+	return ArdhiException().to_response()
 
 
 def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'):
@@ -54,15 +59,16 @@ def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'
 
 class ArdhiException(Exception):
 	"""Base exception for microservices errors"""
-	default_status_code = 400
-	default_message = "An error occurred while processing your request."
+	default_status_code = None
+	default_message = None
 	
 	def __init__(self, message=None, status_code=None):
-		self.message = message or self.default_message
+		super().__init__(message)
+		self.message = message if bool(message) else self.default_message
 		self.status_code = status_code or self.default_status_code
-		super().__init__(self.message)
 	
 	def to_response(self):
+		print(self.message)
 		"""Convert exception to Django JsonResponse"""
 		log_activity(
 			data={"details": f"Error {self.status_code}. {self.message}", "timestamp": datetime.now().isoformat()},
