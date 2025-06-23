@@ -1,6 +1,5 @@
 from datetime import timedelta, datetime
 
-import requests
 from django.conf import settings
 
 from ardhi_framework.formatters import refine_user
