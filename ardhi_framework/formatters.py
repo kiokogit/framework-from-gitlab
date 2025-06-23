@@ -1,3 +1,8 @@
+from rest_framework.exceptions import ErrorDetail
+from rest_framework.utils.serializer_helpers import ReturnDict
+from copy import deepcopy
+
+
 def refine_user(user_details):
 	if not user_details:
 		return False
