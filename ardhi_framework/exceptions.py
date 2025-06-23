@@ -1,6 +1,7 @@
 """
 Define all exceptions here, for the project, that are common and can be defined
 """
+import traceback
 from ardhi_framework.response import ArdhiResponse
 from ardhi_framework.definitions.exceptions import *
 from rest_framework.views import exception_handler
@@ -34,15 +35,17 @@ def custom_exception_handler(exc, context):
 	"""
 	Custom exception handler that handles ArdhiException properly
 	"""
+	tb_ = traceback.format_exc()
+	logging.error(traceback.print_exc())
 	if isinstance(exc, ArdhiException):
-		return exc.to_response()
+		return exc.to_response(tb_)
 	response = exception_handler(exc, context)
 	if response is not None:
 		return response
-	return ArdhiException().to_response()
+	return ArdhiException().to_response(tb_)
 
 
-def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'):
+def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER', tb_=None):
 	"""Helper method to log activity with error handling"""
 	try:
 		log_model = get_log_model()
@@ -52,6 +55,7 @@ def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'
 				description=description,
 				activity_type=activity_type,
 				source=source,
+				traceback=tb_
 			)
 	except Exception as e:
 		logger.error(f"Failed to log activity: {e}")
@@ -59,20 +63,21 @@ def log_activity(data, description, activity_type='FAILED_EVENTS', source='USER'
 
 class ArdhiException(Exception):
 	"""Base exception for microservices errors"""
-	default_status_code = None
-	default_message = None
+	default_status_code = 400
+	default_message = 'Unknown error has occurred.'
 	
 	def __init__(self, message=None, status_code=None):
 		super().__init__(message)
 		self.message = message if bool(message) else self.default_message
 		self.status_code = status_code or self.default_status_code
 	
-	def to_response(self):
+	def to_response(self, tb_=None):
 		print(self.message)
 		"""Convert exception to Django JsonResponse"""
 		log_activity(
-			data={"details": f"Error {self.status_code}. {self.message}", "timestamp": datetime.now().isoformat()},
+			data={"details": f"{self.message} (Error {self.status_code}). ", "timestamp": datetime.now().isoformat()},
 			description=f'Error while executing a request',
+			tb_=tb_
 		)
 		return ArdhiResponse(
 			{'details':f"Error {self.status_code}. {self.message}"},

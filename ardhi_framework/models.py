@@ -2,6 +2,7 @@ import datetime
 from django.db import models
 from ardhi_framework.exceptions import FraudDetectedError
 from ardhi_framework.fields import UserDetailsField, FreezeStateField, ArdhiPrimaryKeyField, ParcelNumberField
+from ardhi_framework.formatters import refine_user
 from ardhi_framework.interservice import get_user_profile
 from ardhi_framework.middleware import get_current_request
 from ardhi_framework.utils import decode_jwt
@@ -114,3 +115,4 @@ class DataChangesAndSuspectedActivity(ArdhiModel):
 	                          help_text='System or user')  # this is where either the system has raised an error, or a request has been initiated consciously by user - such as data change
 	
 	objects = AllObjectsManager()
+	traceback = models.TextField(null=True, blank=True)
