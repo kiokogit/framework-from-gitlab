@@ -80,7 +80,7 @@ class ArdhiException(Exception):
 			tb_=tb_
 		)
 		return ArdhiResponse(
-			{'details':f"Error {self.status_code}. {self.message}"},
+			{"details": f"{self.message} (Error {self.status_code})"},
 			status=400  # 400 allows for easy catch by the frontend team
 		)
 
