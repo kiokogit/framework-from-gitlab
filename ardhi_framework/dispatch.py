@@ -1,3 +1,5 @@
+import logging
+
 import requests
 
 server_error = 'A server error occurred processing your request. Contact support.'
@@ -19,14 +21,14 @@ class MakeExternalCall:
 		elif res.status_code == 400:
 			return False, res.json()['details']
 		else:
-			print(res.text)
+			logging.error(res.text)
 			return self._return_default_error_response()
 	
 	def _run_request_exception(self, func):
 		try:
 			res = func()
 		except requests.exceptions.RequestException as e:
-			print(e)
+			logging.error(e)
 			return self._return_default_error_response()
 		return self._return_response_tuple(res)
 	
@@ -48,7 +50,7 @@ class MakeExternalCall:
 		try:
 			res = requests.post(url=self.url, json=self.data, headers=self.headers)
 		except requests.exceptions.RequestException as e:
-			print(e)
+			logging.error(e)
 			return self._return_request_error()
 		return self._return_response_tuple(res)
 	

@@ -72,7 +72,7 @@ class ArdhiException(Exception):
 		self.status_code = status_code or self.default_status_code
 	
 	def to_response(self, tb_=None):
-		print(self.message)
+		logging.error(self.message)
 		"""Convert exception to Django JsonResponse"""
 		log_activity(
 			data={"details": f"{self.message} (Error {self.status_code}). ", "timestamp": datetime.now().isoformat()},
