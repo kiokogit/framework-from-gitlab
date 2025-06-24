@@ -56,19 +56,19 @@ class Notification:
 	def send_bulk_notification(self):
 		data = [
 			{
-				"message": _message,
+				"message": self.message,
 				"user_id": str(i),
-				"process": self.process_name,
+				"process": self.process,
 				"notification_type": self.notification_type,
-				"task_id": str(self.process_id)
+				"task_id": str(self.task_id)
 			}
-			for i in list_of_user_id
+			for i in self.list_of_uuids
 		]
 		return send_bulk_notification(data, self.headers)
 
 
 class SendNotification:
-	def __init__(self, headers, process_id, process_name, notification_type="SYSTEM"):
+	def __init__(self, headers, process_id, process_name, notification_type="APPLICATION"):
 		self.headers = headers
 		self.process_name = process_name
 		self.process_id = process_id
@@ -88,7 +88,7 @@ class SendNotification:
 	def send_bulk_(self, list_of_user_id: list, _message: str):
 		notification_class = Notification(
 			message=_message,
-			user_id=str(user_id),
+			user_id=None,
 			process=self.process_name,
 			task_id=str(self.process_id),
 			notification_type=self.notification_type,

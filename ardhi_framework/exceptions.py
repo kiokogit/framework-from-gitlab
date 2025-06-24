@@ -72,7 +72,7 @@ class ArdhiException(Exception):
 		self.status_code = status_code or self.default_status_code
 	
 	def to_response(self, tb_=None):
-		print(self.message)
+		logging.error(self.message)
 		"""Convert exception to Django JsonResponse"""
 		log_activity(
 			data={"details": f"{self.message} (Error {self.status_code}). ", "timestamp": datetime.now().isoformat()},
@@ -80,7 +80,7 @@ class ArdhiException(Exception):
 			tb_=tb_
 		)
 		return ArdhiResponse(
-			{'details':f"Error {self.status_code}. {self.message}"},
+			{"details": f"{self.message} (Error {self.status_code})"},
 			status=400  # 400 allows for easy catch by the frontend team
 		)
 
