@@ -24,19 +24,25 @@ def refine_user(user_details):
 		"user_type": user_details['usertype'],
 		"id": user_details['user_id'],
 		"names": names,
+		"krapin": user_details.get('krapin'),
+		"nationality": user_details.get('nationality'),
 		"phone_number": user_details['phonenum'],
 		"account_number": user_details['account_number'],
+		"email": user_details['email'],
 		"is_refined": True
 	}
 	
 	if user_details['usertype'] in ['PUBLICUSER', 'PROFESSIONAL']:
 		res["registration_number"] = user_details['id_num']
+		res['identification_type'] = user_details['identification_type']
 	
 	elif user_details['usertype'] in ['STAFF']:
 		res["registration_number"] = user_details['employeenum']
+		res['identification_type'] = "Employee ID"
 	
 	else:
 		res["registration_number"] = user_details['registration_number']
+		res['identification_type'] = "Business Registration Certificate"
 	
 	return res
 
