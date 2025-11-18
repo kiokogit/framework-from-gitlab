@@ -1,0 +1,22 @@
+site_name: Ardhi Framework Documentation
+docs_dir: docs
+
+theme:
+  name: mkdocs
+  features:
+    - navigation.tabs
+    - content.code.annotate
+
+plugins:
+  - search
+  - awesome-pages
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            show_source: true
+            members: true
+            extra:
+              allow_inspection_failures: true
+              allow_missing_modules: true
+
