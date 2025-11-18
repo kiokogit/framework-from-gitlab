@@ -36,6 +36,34 @@ INSTALLED_APPS = [
 Check out tutorial to easily start off with our framework
 
 
+## Advantages of Using Ardhi Framework
 
+Ardhi Framework extends your Django and Django REST Framework (DRF) projects with a range of powerful, real-world features, enhancing development speed, team productivity, and system integrity:
 
+### Centralized Custom Decorators
 
+- **Global Enforcement**  
+  Apply decorators from `ardhi_framework.decorators` across all your views, ensuring uniform access control, logging, and validation logic with a single source of truth.
+- **Cleaner Code**  
+  Eliminate repetitive patterns by handling concerns like role checks and context-setting elegantly.
+
+### Compatible and Interoperable
+
+- **DRF-style Project Structure**  
+  Built for any Django project, Ardhi Framework slips directly into your existing DRF app structure, respecting best practices and your existing code.
+- **Version-Resilient**  
+  Works out-of-the-box with Django >=4.0 and DRF >=2.1.
+
+### Custom Request and Response Structures
+
+- **Consistent API**  
+  Use `ardhi_framework.response.ArdhiResponse` for predictable, validated outputs across your APIs.
+- **Adaptive Data Masking**  
+  Built-in support for role-based field filtering and sensitive data scrubbing in every response.
+
+### Universal Custom Logger Integration
+
+- **Plug-and-Play Logging**  
+  Loggers added with `ardhi_framework.loggers.register_logger` are automatically used by the framework for any tracked event—no boilerplate or invasive setup required.
+- **Comprehensive Auditability**  
+  All transactions, modifications, and user actions are logged and available for review.
